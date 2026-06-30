@@ -11,6 +11,7 @@ export interface TradePlanInputs {
   rrr: number;
   lotSize: number;
   estimatedMarginPerLot?: number; // Optional, defaulted in settings (e.g., 120000 for Seller)
+  selectedStrike?: 'Deep ITM' | 'ITM' | 'ATM' | 'OTM' | 'Deep OTM';
 }
 
 export interface StrikeRecommendation {
@@ -103,6 +104,7 @@ export function calculateTradePlan(inputs: TradePlanInputs): TradePlanResult {
     rrr,
     lotSize,
     estimatedMarginPerLot = 120000,
+    selectedStrike = 'ATM',
   } = inputs;
 
   // 1. Calculate Target and Stop Loss on the Index
@@ -185,9 +187,9 @@ export function calculateTradePlan(inputs: TradePlanInputs): TradePlanResult {
   });
 
   // 5. Position Sizing
-  // By default, size position based on the ATM option (since user enters one entryPremium)
-  const atmOption = options['ATM'];
-  const expectedLossPerUnit = atmOption ? atmOption.expectedLoss : (riskPoints * 0.5);
+  // Size position based on the selected option strike (defaults to ATM)
+  const targetOption = options[selectedStrike];
+  const expectedLossPerUnit = targetOption ? targetOption.expectedLoss : (riskPoints * 0.5);
 
   const allowedLoss = capital * (riskPercent / 100);
   
@@ -211,7 +213,7 @@ export function calculateTradePlan(inputs: TradePlanInputs): TradePlanResult {
       }
       
       maxLoss = totalUnits * expectedLossPerUnit;
-      expectedProfit = totalUnits * (atmOption ? atmOption.expectedGain : (rewardPoints * 0.5));
+      expectedProfit = totalUnits * (targetOption ? targetOption.expectedGain : (rewardPoints * 0.5));
     }
   }
 

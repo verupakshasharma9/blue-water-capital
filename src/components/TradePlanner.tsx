@@ -213,7 +213,8 @@ export const TradePlanner: React.FC = () => {
       entryPremium: Number(val),
       rrr,
       lotSize: lotSizes[market],
-      estimatedMarginPerLot
+      estimatedMarginPerLot,
+      selectedStrike: selectedStrikeLabel
     });
 
     setFinalPlan(plan);
